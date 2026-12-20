@@ -38,6 +38,18 @@ TOOLS_REGISTRY = {"lookup_order_status": lookup_order_status,
                   "lookup_customer": lookup_customer,
 }
 
+def run_tool(name: str, args: dict) -> dict:
+    func = TOOLS_REGISTRY.get(name)
+    if func is None:
+        return {"error": f"unknown tool '{name}'"}
+    try:
+        return func(**args)
+    except TypeError as e:          # wrong/missing/extra arguments
+        return {"error": f"bad arguments: {e}"}
+    except Exception as e:          # the tool itself blew up
+        return {"error": f"tool failed: {e}"}
+
+    
 # ---------- 2. The tools schema ----------
 order_schema = {
             "name": "lookup_order_status",
@@ -98,7 +110,7 @@ def ask(question: str, max_steps: int = 5) -> None:
         result_parts = []
         for call in response.function_calls:  # handle ALL calls, not just [0]
             print(f"[step {step}] TOOL CALL -> {call.name}({dict(call.args)})")
-            result = TOOLS_REGISTRY[call.name](**call.args)
+            result = run_tool(call.name, dict(call.args))
             print(f"[step {step}] TOOL RESULT -> {result}")
             result_parts.append(
                 types.Part.from_function_response(name=call.name, response={"result": result})
