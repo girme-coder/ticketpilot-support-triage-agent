@@ -17,6 +17,10 @@ ORDERS = {
     "C301": {"status": "delayed", "carrier": "DHL", "eta": "2026-12-30"},
 }
 
+CUSTOMERS = {
+    "jane@example.com": {"name": "Jane Doe", "order_ids": ["A123", "C301"]},
+    "bob@example.com": {"name": "Bob Lee", "order_ids": ["B200"]},
+}
 
 def lookup_order_status(order_id: str) -> dict:
     order = ORDERS.get(order_id.strip().upper())
@@ -24,11 +28,18 @@ def lookup_order_status(order_id: str) -> dict:
         return {"error": "not found", "order_id": order_id}
     return {"order_id": order_id.strip().upper(), **order}
 
+def lookup_customer(email: str) -> dict:
+    customer = CUSTOMERS.get(email.strip().lower())
+    if customer is None:
+        return {"error": "not found", "email": email}
+    return {"email": email.strip().lower(), **customer}
 
-TOOLS_REGISTRY = {"lookup_order_status": lookup_order_status}
+TOOLS_REGISTRY = {"lookup_order_status": lookup_order_status,
+                  "lookup_customer": lookup_customer,
+}
 
-# ---------- 2. The tool schema ----------
-tool_schema = {
+# ---------- 2. The tools schema ----------
+order_schema = {
             "name": "lookup_order_status",
             "description": "Look up the current shipping status of an order by its ID.",
             "parameters": {
@@ -43,12 +54,24 @@ tool_schema = {
             },
         }
 
-order_tool = types.Tool(
-    function_declarations=[tool_schema]
+customer_schema = {
+    "name": "lookup_customer",
+    "description": "Look up a customer by email. Returns their name and a list of their order IDs.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "email": {"type": "string", "description": "Customer email, e.g. 'jane@example.com'."}
+        },
+        "required": ["email"],
+    },
+}
+
+tools = types.Tool(
+    function_declarations=[order_schema, customer_schema]
 )
 
 config = types.GenerateContentConfig(
-    tools=[order_tool],
+    tools=[tools],
     # We run the tool loop manually so every step is visible.
     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
 )
@@ -57,51 +80,33 @@ config = types.GenerateContentConfig(
 client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
 
 
-def ask(question: str) -> None:
+def ask(question: str, max_steps: int = 5) -> None:
     print(f"\n{'=' * 60}\nUSER: {question}\n{'=' * 60}")
-    contents = [types.Content(role="user",
-                              parts=[types.Part.from_text(text=question)])]
+    contents = [types.Content(role="user", parts=[types.Part.from_text(text=question)])]
 
-    # ---------- 3. First call: model decides whether to use the tool ----------
-    response = client.models.generate_content(
-        model=MODEL,
-        contents=contents,
-        config=config
-    )
-    
-    print("\n--- RAW RESPONSE #1 (tool-call step) ---")
-    print(response.model_dump_json(indent=2, exclude_none=True))
+    for step in range(1, max_steps + 1):
+        response = client.models.generate_content(model=MODEL,
+                                                  contents=contents,
+                                                  config=config)
 
-    if not response.function_calls:
-        print("\nMODEL (no tool call):", response.text)
-        return
+        if not response.function_calls:
+            print(f"\nFINAL ANSWER (after {step} model calls):", response.text)
+            return
 
-    # ---------- 4. Glue: read call, run tool, send result back ----------
-    call = response.function_calls[0]
-    print(f"\nTOOL CALL -> name={call.name}, args={dict(call.args)}")
-    result = TOOLS_REGISTRY[call.name](**call.args)
-    print("TOOL RESULT ->", result)
+        contents.append(response.candidates[0].content)  # model's tool-call turn, unmodified
 
-    contents.append(response.candidates[0].content)  # model's tool-call turn, unmodified
-    contents.append(
-        types.Content(
-            role="user",
-            parts=[types.Part.from_function_response(name=call.name, response={"result": result})],
-        )
-    )
+        result_parts = []
+        for call in response.function_calls:  # handle ALL calls, not just [0]
+            print(f"[step {step}] TOOL CALL -> {call.name}({dict(call.args)})")
+            result = TOOLS_REGISTRY[call.name](**call.args)
+            print(f"[step {step}] TOOL RESULT -> {result}")
+            result_parts.append(
+                types.Part.from_function_response(name=call.name, response={"result": result})
+            )
+        contents.append(types.Content(role="user", parts=result_parts))
 
-    # ---------- 5. Second call: model answers using the tool result ----------
-    final = client.models.generate_content(
-        model=MODEL,
-        contents=contents,
-        config=config
-    )
-    
-    print("\n--- RAW RESPONSE #2 (final answer) ---")
-    print(final.model_dump_json(indent=2, exclude_none=True))
-    print("\nFINAL ANSWER:", final.text)
+    print("Stopped: hit max_steps without a final answer.")
 
 
 if __name__ == "__main__":
-    ask("What's the status of order A123?")  # known order
-    ask("What's the status of order Z999?")  # unknown order
+    ask("What's the status of all orders for jane@example.com, and what's her name?")
