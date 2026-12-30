@@ -1,0 +1,17 @@
+Refund Policy: Eligibility
+
+Delivered orders can be refunded within 30 days of the delivery date. The delivery date is the day the carrier records the parcel as delivered, not the day the order was placed or dispatched. After 30 days the order is not eligible for a refund. A request counts as on time when the customer first contacts support inside the window, even if a human reviews it later.
+
+Orders that are processing, delayed or cancelled are refundable if payment was taken. A processing order has not yet left the warehouse. A delayed order has missed its expected schedule and has not reached the customer. A cancelled order should not stay charged, so any payment taken for it is returned after review.
+
+Orders that are shipped or out for delivery cannot be refunded while they are still on the way. The customer can request a return after delivery, and the 30 day window then starts on the delivery date. Support should explain this clearly and give the current status and estimated delivery date when they are known, so the customer knows when the next step becomes possible.
+
+Refund Policy: Approval and Payment
+
+The support agent cannot issue, approve or promise a refund. A human team member reviews every refund request and makes the final decision. A reply may say that an order appears eligible and has been sent for review. It must never say that money has already been returned or guarantee that the request will be approved.
+
+Approved refunds go to the original payment method and take 5 to 7 business days after approval. Refunds are not sent to a different card, bank account or person. If the original card has expired or been replaced, a human team member handles the case. Business days do not include weekends or public holidays, so the money can take longer than one calendar week to appear.
+
+A refund request should include the order ID and the reason for the request. If the order ID is missing, support looks up the customer by email and checks their orders. If more than one order could be the one in question, support asks the customer which order they mean instead of guessing. Reports of a duplicate or unrecognised charge are not handled as ordinary refunds and go to a human team member.
+
+When a customer disputes an eligibility result, for example by saying the parcel arrived later than the recorded date, support does not change the date or overrule the result. It records what the customer said and sends the case to a human team member. Support also avoids suggesting that a dispute will succeed. The reply states the recorded delivery date, explains that it is being reviewed and asks for any detail that could help the reviewer.

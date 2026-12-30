@@ -8,13 +8,15 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
+from policy_retrieval import load_index, search_policy_docs
+
 load_dotenv()
 
 MODEL = "gemini-3.5-flash-lite"
 
 TODAY = date.today()
 REFUND_WINDOW_DAYS = 30
-MAX_TOOL_ROUNDS = 5
+MAX_TOOL_ROUNDS = 6
 
 # ---------- 1. The real tools ----------
 ORDERS = {
@@ -95,6 +97,7 @@ TOOLS_REGISTRY = {
     "classify_ticket_category": classify_ticket_category,
     "check_refund_eligibility": check_refund_eligibility,
     "escalate_to_human": escalate_to_human,
+    "search_policy_docs": search_policy_docs,
 }
 
 
@@ -170,9 +173,24 @@ escalation_schema = {
     },
 }
 
+policy_schema = {
+    "name": "search_policy_docs",
+    "description": ("Search company policy documents (refunds, shipping, cancellation, escalation). "
+                    "Returns the closest chunks with their IDs; they may not answer the question."),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "The policy question, in plain words."},
+            "top_k": {"type": "integer", "description": "Number of chunks, default 3."},
+        },
+        "required": ["query"],
+    },
+}
+
 tools = types.Tool(
     function_declarations=[
-        order_schema, customer_schema, category_schema, refund_schema, escalation_schema
+        order_schema, customer_schema, category_schema, refund_schema, escalation_schema,
+        policy_schema
     ]
 )
 
@@ -185,7 +203,10 @@ For each ticket:
 3. Before replying about a refund, always check BOTH order status and refund eligibility.
 4. If you cannot confidently answer using the available facts, or the issue needs judgment
    outside these tools, call escalate_to_human with a concise reason.
-5. Draft a short reply (under 80 words). State only facts returned by tools.
+5. Before drafting any reply that mentions a refund, deadline or policy rule, call
+   search_policy_docs. State a rule only if a returned chunk explicitly says it. If none
+   does, say you cannot confirm it and call escalate_to_human.
+6. Draft a short reply (under 80 words). State only facts returned by tools.
    If information is missing, ask for it. If an ETA has passed and the order is not
    delivered, say it is overdue. Never claim a refund was already issued.
 
@@ -193,6 +214,7 @@ Answer in exactly this format:
 CATEGORY: <billing|shipping|bug|other>
 REPLY:
 <draft>
+SOURCES: <IDs of the chunks supporting policy claims, comma-separated, or none>
 """
 
 # the only difference between the "before" and "after" runs
@@ -223,6 +245,15 @@ def create_client() -> genai.Client:
 
 
 # ---------- 4. The agent loop ----------
+def parse_answer(text: str, retrieved: set) -> dict:
+    reply, _, sources = text.split("REPLY:", 1)[-1].partition("SOURCES:")
+    cited = re.findall(r"[\w-]+\.txt#\d+", sources)
+    # the model can invent an ID, so only trust IDs that retrieval actually returned
+    return {"reply": reply.strip(),
+            "sources": [c for c in cited if c in retrieved],
+            "invalid_sources": [c for c in cited if c not in retrieved]}
+
+
 def triage_ticket(
     ticket: dict,
     config: types.GenerateContentConfig,
@@ -235,6 +266,7 @@ def triage_ticket(
                               parts=[types.Part.from_text(text=json.dumps(visible))])]
     tools_called = []
     escalation_reason = None
+    retrieved = set()
 
     for round_no in range(1, max_tool_rounds + 2):
         response = model_client.models.generate_content(
@@ -245,7 +277,7 @@ def triage_ticket(
             match = re.search(r"CATEGORY:\W*(billing|shipping|bug|other)", text, re.I)
             return {"category": match.group(1).lower() if match else "unparsed",
                     "tools": tools_called,
-                    "reply": text.split("REPLY:", 1)[-1].strip(),
+                    **parse_answer(text, retrieved),
                     "escalation_reason": escalation_reason}
 
         if round_no > max_tool_rounds:
@@ -260,6 +292,8 @@ def triage_ticket(
             result = run_tool(call.name, args)
             print(f"[round {round_no}] TOOL RESULT -> {result}")
             tools_called.append(call.name)
+            if call.name == "search_policy_docs":
+                retrieved.update(c["id"] for c in result.get("chunks", []))
             if call.name == "escalate_to_human" and result.get("status") == "escalated":
                 escalation_reason = result["reason"]
             result_parts.append(types.Part(function_response=types.FunctionResponse(id=call.id,
@@ -271,6 +305,7 @@ def triage_ticket(
     print(f"WARNING: {ticket['id']} hit the {max_tool_rounds}-round safety cap.")
     return {"category": "other", "tools": tools_called,
             "reply": "[ESCALATE TO HUMAN] Agent could not finish this ticket.",
+            "sources": [], "invalid_sources": [],
             "escalation_reason": escalation_reason}
 
 
@@ -303,6 +338,7 @@ def main() -> None:
     rule = BASELINE_RULE if args.baseline else FIXED_RULE
     config = make_config(rule)
     model_client = create_client()
+    load_index(model_client)
 
     correct = 0
     completed = 0
@@ -325,6 +361,9 @@ def main() -> None:
               f"(expected {ticket['expected_category']}) {'PASS' if ok else 'FAIL'}")
         print(f"TOOLS: {', '.join(result['tools']) or 'none'}")
         print(f"REPLY:\n{result['reply']}")
+        print(f"SOURCES: {', '.join(result['sources']) or 'none'}")
+        if result["invalid_sources"]:
+            print(f"WARNING: cited but never retrieved: {result['invalid_sources']}")
 
     print(f"\nCategory accuracy: {correct}/{completed} completed "
           f"({completed}/{len(tickets)} tickets completed)")

@@ -1,0 +1,11 @@
+Cancellation Policy
+
+An order can be cancelled free of charge only while its status is processing. The support agent cannot cancel an order itself. It records the request and sends it to a human team member, who confirms whether the cancellation went through. The reply must not say the order has been cancelled until the order status shows cancelled.
+
+Once an order has shipped it cannot be cancelled. This includes orders that are out for delivery. The customer can refuse the delivery or request a return after the parcel arrives. Refusing a parcel does not produce an immediate refund, because the parcel must first travel back and be reviewed by a human team member.
+
+A delayed order may or may not have left the warehouse. If a carrier is recorded on the order, support treats it as shipped. If no carrier is recorded, a human team member decides whether it can still be cancelled. Support should explain that the request is being checked and avoid promising a result.
+
+If an order already shows as cancelled, no further cancellation is needed. When the customer asks about money for a cancelled order, support checks refund eligibility and follows the refund policy. A cancelled order is not reopened. A customer who still wants the items needs to place a new order.
+
+A cancellation request should include the order ID. If it is missing, support finds the customer by email and lists the possible orders. When several orders are still processing, support asks which one to cancel before taking any action.

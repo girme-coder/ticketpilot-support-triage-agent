@@ -9,9 +9,15 @@ TicketPilot reads each support ticket in `tickets.json`, lets Gemini choose whic
 ## How It Works
 
 1. The ticket and system prompt are sent to the model (`gemini-3.5-flash-lite`).
-2. Requested tools run in Python: order lookup, customer lookup, category classification, refund eligibility, and human escalation.
-3. Results go back to the model until it answers without a tool call, with at most 5 tool rounds.
+2. Requested tools run in Python: order lookup, customer lookup, category classification, refund eligibility, human escalation, and policy search.
+3. Results go back to the model until it answers without a tool call, with at most 6 tool rounds.
 4. The tools use mock in-memory data. The escalation tool records a reason and contributes to a usage count; it does not contact a real human or support system.
+
+## Policy Knowledge Base
+
+Sample rules live in `policies/*.txt`. `policy_retrieval.py` packs paragraphs into chunks and embeds them with `gemini-embedding-2`. Vectors are cached in `policy_cache.json`, keyed by a hash of the model and chunk, so only new or edited chunks are embedded again.
+
+Retrieval is a tool, `search_policy_docs`, that the model calls inside the same loop as the other tools. The prompt requires it before any refund, deadline or policy claim. Replies list the chunk IDs used (`refund_policy.txt#1`), and IDs that were never retrieved are flagged. This check does not prove that a chunk supports the claim.
 
 ## Requirements
 
@@ -74,6 +80,8 @@ the escalation tool. Running either agent command makes API requests.
 ```text
 ticketpilot-support-triage-agent/
 ├── main.py
+├── policy_retrieval.py
+├── policies/
 ├── test_agent.py
 ├── tickets.json
 ├── requirements.txt

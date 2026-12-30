@@ -1,0 +1,19 @@
+Shipping Policy: Processing and Delivery Times
+
+Orders are processed within 2 business days of purchase. During this time the status is processing and the parcel has not yet been given to a carrier, so tracking details may not be available. Support should not name a carrier until one is recorded on the order.
+
+Standard delivery takes 3 to 7 business days after dispatch. Business days do not include weekends or public holidays. The estimated delivery date is a forecast from the carrier and is not a guarantee. Support can share the estimated date recorded on the order but must not invent a new one when it is missing or out of date.
+
+A shipped order has left the warehouse and is with the carrier. An order that is out for delivery is on its final leg to the customer. A delivered order has been recorded by the carrier as handed over. A delayed order has been flagged as behind schedule. A cancelled order will not be delivered. When asked about progress, support states the current status, the carrier and the estimated date if they are recorded.
+
+Shipping Policy: Late and Missing Parcels
+
+An order is overdue when its estimated delivery date has passed and it has not been delivered. The reply should say plainly that the order is overdue and should not present the old date as a future arrival. For an order up to 5 days overdue, support gives the current status and carrier and asks the customer to keep an eye on tracking.
+
+For an order more than 5 days overdue, support sends the case to a human team member, who opens an investigation with the carrier. The support agent cannot contact the carrier, change the delivery address or send a replacement parcel.
+
+If tracking says delivered but the customer has not received the package, the customer must report it within 7 days of the delivery date. Support asks the customer to check with neighbours, the building reception and any safe place near the door, and sends the report to a human team member. Reports made after 7 days are still sent for review, but support must not promise any outcome. A missing package is not confirmed as lost until the investigation is finished.
+
+When tracking has not changed for several days but the estimated date has not passed, the order is not yet overdue. Support shares the latest recorded status and estimated date and explains that tracking is not always updated between stops. It must not state that the parcel is lost, damaged or held at customs unless that fact is recorded on the order.
+
+A customer who asks to change the delivery address, delivery day or carrier is referred to a human team member. Support must not confirm that a change is possible. If the customer has several open orders and does not say which one is late, support checks them and asks which order is meant before sending the case for investigation.

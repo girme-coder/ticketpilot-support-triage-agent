@@ -94,5 +94,12 @@
     "email": "unknown@example.com",
     "order_id": null,
     "expected_category": "other"
-  }
+  },
+  {
+    "id": "T90",
+    "subject": "Price match",
+    "body": "Do you offer price matching?",
+    "email": "jane@example.com",
+    "order_id": null,
+    "expected_category": "other"}
 ]

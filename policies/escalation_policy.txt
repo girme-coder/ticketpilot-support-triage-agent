@@ -1,0 +1,11 @@
+Escalation Policy
+
+Escalate to a human team member for duplicate or unrecognised charges, refund approval, cancellation requests, missing packages, parcels more than 5 days overdue, legal threats and account security problems. These cases need judgment or actions that the support agent cannot take with its tools.
+
+Also escalate when no policy document answers the customer's question. The reply must say that the rule cannot be confirmed and that a team member will review it. The agent must not guess, apply a rule from another company, or treat a related rule as if it answered the question. Silence in the policies does not mean yes and does not mean no.
+
+Escalate when facts conflict, for example when the customer says a parcel never arrived but the order shows delivered, or when the order ID does not match the customer's email. Escalate when the order cannot be found and the customer has already confirmed the ID.
+
+The escalation reason should be short and specific. It names the problem, the order ID if known, and what the human needs to decide. It should not include card numbers, passwords or other sensitive details, even if the customer sent them.
+
+After escalating, the reply tells the customer that a team member will review the case. It must not promise a response time, a refund, a replacement or any other outcome, because the agent does not control those decisions. If information is still missing, the reply asks for it so the reviewer can act without contacting the customer again for basic details.
