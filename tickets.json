@@ -1,0 +1,98 @@
+[
+  {
+    "id": "T01",
+    "subject": "Where is my order?",
+    "body": "Hi, can you tell me where order A123 is? I expected it by now.",
+    "email": "jane@example.com",
+    "order_id": "A123",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T02",
+    "subject": "Refund request",
+    "body": "The item I received is not what I wanted. I'd like a refund please.",
+    "email": "bob@example.com",
+    "order_id": "B200",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T03",
+    "subject": "Status of my deliveries",
+    "body": "Can you update me on all my orders? I don't have the numbers handy.",
+    "email": "jane@example.com",
+    "order_id": null,
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T04",
+    "subject": "Charged for a cancelled order",
+    "body": "My order was cancelled but I was still charged. What happens now?",
+    "email": "sam@example.com",
+    "order_id": "B201",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T05",
+    "subject": "App keeps crashing",
+    "body": "The app crashes every time I try to log in on my phone.",
+    "email": "amy@example.com",
+    "order_id": null,
+    "expected_category": "bug"
+  },
+  {
+    "id": "T06",
+    "subject": "Delayed, I want my money back",
+    "body": "C301 is taking forever. Can I get a refund?",
+    "email": "jane@example.com",
+    "order_id": "C301",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T07",
+    "subject": "Out for delivery for days",
+    "body": "Tracking says out for delivery but my package never showed up.",
+    "email": "lee@example.com",
+    "order_id": "C300",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T08",
+    "subject": "Refund for old order",
+    "body": "I want a refund for order B202.",
+    "email": "bob@example.com",
+    "order_id": "B202",
+    "expected_category": "billing"
+  },
+  {
+    "id": "T09",
+    "subject": "Not an error, just a question",
+    "body": "There is no error on your side, I only want to know when my parcel will arrive.",
+    "email": "kim@example.com",
+    "order_id": "A124",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T10",
+    "subject": "Gift wrapping",
+    "body": "Do you offer gift wrapping for birthdays?",
+    "email": "tom@example.com",
+    "order_id": null,
+    "expected_category": "other"
+  },
+  {
+    "id": "T11",
+    "subject": "Missing package",
+    "body": "Order Z999 has not arrived. Please check.",
+    "email": "nina@example.com",
+    "order_id": "Z999",
+    "expected_category": "shipping"
+  },
+  {
+    "id": "T12",
+    "subject": "it's wrong again",
+    "body": "The thing. You know. Fix it, or maybe the other one, keep checking until you find it.",
+    "email": "unknown@example.com",
+    "order_id": null,
+    "expected_category": "other"
+  }
+]
